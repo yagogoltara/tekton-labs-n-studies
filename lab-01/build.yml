@@ -1,0 +1,49 @@
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: clone-and-build
+  namespace: cicd
+spec:
+  workspaces:
+    - name: shared-workspace
+      mountPath: /workspace/shared
+  steps:
+    - name: clone-repo
+      image: alpine/git
+      workingDir:  $(workspaces.shared-workspace.path)
+      script: |
+        #!/bin/sh
+        pwd
+        git clone https://github.com/yagogoltara/hello-cloud.git
+        ls -lart hello-cloud/
+    - name: build-docker-image
+      image: docker:20.10.16
+      workingDir:  $(workspaces.shared-workspace.path)
+      script: |
+        #!/bin/sh
+        pwd
+        docker info
+        cd hello-cloud
+        docker build -t hello-cloud:latest .
+      env:
+        - name: DOCKER_HOST
+          value: tcp://localhost:2375
+
+  sidecars:
+    - name: docker-daemon
+      image: docker:27-dind
+      securityContext:
+        privileged: true
+      env:
+        - name: DOCKER_TLS_CERTDIR
+          value: ""
+      startupProbe:
+        exec:
+          command:
+            - docker
+            - -H
+            - tcp://127.0.0.1:2375
+            - info
+        periodSeconds: 2
+        timeoutSeconds: 5
+        failureThreshold: 30

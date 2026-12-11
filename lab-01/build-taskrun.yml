@@ -1,0 +1,11 @@
+apiVersion: tekton.dev/v1
+kind: TaskRun
+metadata:
+  name: clone-and-build-task-run
+  namespace: cicd
+spec:
+  workspaces:
+    - name: shared-workspace
+      emptyDir: {}
+  taskRef:
+    name: clone-and-build
