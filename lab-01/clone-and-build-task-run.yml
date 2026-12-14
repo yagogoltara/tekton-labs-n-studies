@@ -9,3 +9,4 @@ spec:
       emptyDir: {}
   taskRef:
     name: clone-and-build
+  serviceAccountName: tekton-user

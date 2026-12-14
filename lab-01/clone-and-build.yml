@@ -16,15 +16,29 @@ spec:
         pwd
         git clone https://github.com/yagogoltara/hello-cloud.git
         ls -lart hello-cloud/
+
     - name: build-docker-image
       image: docker:20.10.16
       workingDir:  $(workspaces.shared-workspace.path)
       script: |
         #!/bin/sh
         pwd
-        docker info
         cd hello-cloud
         docker build -t hello-cloud:latest .
+      env:
+        - name: DOCKER_HOST
+          value: tcp://localhost:2375
+          
+    - name: push-docker-image
+      image: docker:20.10.16
+      workingDir:  $(workspaces.shared-workspace.path)
+      script: |
+        #!/bin/sh
+        pwd
+        cd hello-cloud
+        docker tag hello-cloud:latest yagoalexandre00/hello-cloud:latest
+        docker images
+        docker push yagoalexandre00/hello-cloud:latest
       env:
         - name: DOCKER_HOST
           value: tcp://localhost:2375
